@@ -56,6 +56,7 @@
       <button id="ant">← Anterior</button>
       <button id="prox">Próximo →</button>
     </div>
+    <button class="copiar" id="bVer" style="margin-top:14px">Ver e copiar minhas respostas</button>
   </section>
 
   <section id="fim">
@@ -120,6 +121,18 @@
     return t;
   }
 
+  // copia com plano B: se o navegador bloquear, seleciona o texto na tela
+  async function copiar(botao, alvo) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(texto()); ok = true; } catch (e) {}
+    if (!ok) {
+      const r = document.createRange(); r.selectNodeContents($(alvo));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      try { ok = document.execCommand("copy"); } catch (e) {}
+    }
+    $(botao).textContent = ok ? "Copiado!" : "Texto selecionado: aperte Ctrl+C";
+  }
+
   function fim() {
     $("votacao").style.display = "none";
     $("fim").style.display = "block";
@@ -136,10 +149,8 @@
   $("prox").onclick = () => irPara(i + 1);
   $("obs").oninput = e => { obs[CARDS[i].id] = e.target.value.trim(); salvar(); };
   $("bWhats").onclick = () => { location.href = "https://wa.me/?text=" + encodeURIComponent(texto()); };
-  $("bCopiar").onclick = async () => {
-    try { await navigator.clipboard.writeText(texto()); $("bCopiar").textContent = "Copiado!"; }
-    catch (e) { $("bCopiar").textContent = "Não deu para copiar, tire um print"; }
-  };
+  $("bCopiar").onclick = () => copiar("bCopiar", "resumo");
+  $("bVer").onclick = () => fim();
   $("bRever").onclick = () => { $("fim").style.display = "none"; $("votacao").style.display = "block"; irPara(0); };
 
   mostrar();
