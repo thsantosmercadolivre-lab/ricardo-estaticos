@@ -68,11 +68,13 @@
   </section>
 </main>
 
-<script src="cards.js?v=2"></script>
+<script src="cards.js?v=10"></script>
+<script src="usados.js?v=1"></script>
 <script>
   const CHAVE = "ricardo-estaticos-lote2";
   let votos = {}, obs = {}, i = 0;
   try { ({ votos = {}, obs = {}, i = 0 } = JSON.parse(localStorage.getItem(CHAVE)) || {}); } catch (e) {}
+  i = Math.max(0, CARDS.findIndex(c => !votos[c.id]));  // abre no primeiro sem resposta
   const $ = id => document.getElementById(id);
   const salvar = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ votos, obs, i })); } catch (e) {} };
 
@@ -88,7 +90,7 @@
     $("bSim").classList.toggle("escolhido", votos[c.id] === "sim");
     $("bNao").classList.toggle("escolhido", votos[c.id] === "nao");
     $("ant").disabled = i === 0;
-    const feitos = Object.keys(votos).length;
+    const feitos = CARDS.filter(c => votos[c.id]).length;
     $("progresso").textContent = feitos + " de " + CARDS.length;
     $("barra").style.width = (feitos / CARDS.length * 100) + "%";
     precarrega(i + 1);
@@ -122,7 +124,7 @@
     $("votacao").style.display = "none";
     $("fim").style.display = "block";
     $("resumo").textContent = texto();
-    const feitos = Object.keys(votos).length;
+    const feitos = CARDS.filter(c => votos[c.id]).length;
     $("progresso").textContent = feitos + " de " + CARDS.length;
     $("barra").style.width = (feitos / CARDS.length * 100) + "%";
     window.scrollTo(0, 0);
